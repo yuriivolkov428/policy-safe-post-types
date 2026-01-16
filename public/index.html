@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Policy Safe Post Types | Compile-Time Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Animated background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">PolicySafe</span>
+          <span class="logo-subtitle">Compile-Time Verification System</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="verify">Verify Post</button>
+        <button class="nav-btn" data-view="policies">Policies</button>
+        <button class="nav-btn" data-view="types">Type System</button>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Verify View -->
+      <section id="view-verify" class="view active">
+        <div class="verify-container">
+          <div class="verify-input-section">
+            <h2 class="section-title">
+              <span class="title-icon">✍️</span>
+              Test Your Post
+            </h2>
+            <div class="textarea-wrapper">
+              <textarea 
+                id="post-content" 
+                placeholder="Type your social media post here..."
+                rows="6"
+              ></textarea>
+              <div class="char-counter">
+                <span id="char-count">0</span> characters
+              </div>
+            </div>
+            
+            <div class="platform-selector">
+              <label class="platform-label">Verify against:</label>
+              <div class="platform-chips">
+                <button class="platform-chip active" data-platform="all">
+                  <span class="chip-icon">🌐</span> All Platforms
+                </button>
+                <button class="platform-chip" data-platform="twitter">
+                  <span class="chip-icon">𝕏</span> Twitter/X
+                </button>
+                <button class="platform-chip" data-platform="instagram">
+                  <span class="chip-icon">📷</span> Instagram
+                </button>
+                <button class="platform-chip" data-platform="linkedin">
+                  <span class="chip-icon">💼</span> LinkedIn
+                </button>
+                <button class="platform-chip" data-platform="tiktok">
+                  <span class="chip-icon">🎵</span> TikTok
+                </button>
+              </div>
+            </div>
+
+            <button id="verify-btn" class="verify-btn">
+              <span class="btn-icon">🔍</span>
+              Verify Post
+            </button>
+          </div>
+
+          <div class="verify-results-section">
+            <h2 class="section-title">
+              <span class="title-icon">📊</span>
+              Verification Results
+            </h2>
+            <div id="results-container" class="results-container">
+              <div class="results-placeholder">
+                <div class="placeholder-icon">🛡️</div>
+                <p>Enter content and click verify to see results</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content Stats -->
+        <div id="content-stats" class="content-stats hidden">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-length">0</div>
+            <div class="stat-label">Characters</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-words">0</div>
+            <div class="stat-label">Words</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-hashtags">0</div>
+            <div class="stat-label">Hashtags</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-mentions">0</div>
+            <div class="stat-label">Mentions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-urls">0</div>
+            <div class="stat-label">URLs</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Policies View -->
+      <section id="view-policies" class="view">
+        <div class="policies-header">
+          <h2 class="section-title">
+            <span class="title-icon">📋</span>
+            Policy Management
+          </h2>
+          <button id="create-policy-btn" class="create-btn">
+            <span>+</span> New Policy
+          </button>
+        </div>
+
+        <div id="policies-list" class="policies-list">
+          <!-- Policies will be rendered here -->
+        </div>
+
+        <!-- Create Policy Modal -->
+        <div id="policy-modal" class="modal hidden">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>Create Custom Policy</h3>
+              <button class="modal-close">&times;</button>
+            </div>
+            <form id="policy-form" class="policy-form">
+              <div class="form-group">
+                <label for="policy-name">Policy Name</label>
+                <input type="text" id="policy-name" required placeholder="e.g., Brand Safety Policy">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="policy-platform">Platform</label>
+                  <select id="policy-platform" required>
+                    <option value="custom">Custom</option>
+                    <option value="twitter">Twitter/X</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="linkedin">LinkedIn</option>
+                    <option value="tiktok">TikTok</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="policy-max-length">Max Length</label>
+                  <input type="number" id="policy-max-length" required min="1" value="280">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="policy-description">Description</label>
+                <input type="text" id="policy-description" placeholder="Brief description of this policy">
+              </div>
+              <div class="form-group">
+                <label for="policy-forbidden">Forbidden Patterns (comma-separated)</label>
+                <textarea id="policy-forbidden" rows="3" required placeholder="hate, violence, spam, scam"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="policy-hashtags">Max Hashtags</label>
+                  <input type="number" id="policy-hashtags" min="0" value="30">
+                </div>
+                <div class="form-group">
+                  <label for="policy-mentions">Max Mentions</label>
+                  <input type="number" id="policy-mentions" min="0" value="20">
+                </div>
+                <div class="form-group">
+                  <label for="policy-urls">Max URLs</label>
+                  <input type="number" id="policy-urls" min="0" value="5">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn-secondary modal-close">Cancel</button>
+                <button type="submit" class="btn-primary">Create Policy</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Type System View -->
+      <section id="view-types" class="view">
+        <div class="types-container">
+          <h2 class="section-title">
+            <span class="title-icon">🔧</span>
+            TypeScript Type System Extensions
+          </h2>
+          
+          <p class="types-intro">
+            This system demonstrates <strong>10 different ways</strong> to extend TypeScript's type system 
+            for compile-time verification of social media posts.
+          </p>
+
+          <div class="type-cards">
+            <div class="type-card">
+              <div class="type-number">01</div>
+              <h3>Branded Types</h3>
+              <p>Create nominal types using phantom properties to distinguish validated from unvalidated content.</p>
+              <pre><code>type SafePost&lt;P&gt; = string & { __brand: \`SafePost_\${P}\` };
+type TwitterSafe = SafePost&lt;'Twitter'&gt;;</code></pre>
+            </div>
+
+            <div class="type-card">
+              <div class="type-number">02</div>
+              <h3>Template Literal Types</h3>
+              <p>Parse and validate string patterns at the type level using template literal inference.</p>
+              <pre><code>type Contains&lt;S, Sub&gt; = 
+  S extends \`\${string}\${Sub}\${string}\` 
+    ? true 
+    : false;</code></pre>
+            </div>
+
+            <div class="type-card">
+              <div class="type-number">03</div>
+              <h3>Conditional Types</h3>
+              <p>Implement branching logic for type-level computations and validation results.</p>
+              <pre><code>type VerifyPost&lt;Content, Forbidden&gt; = 
+  Contains&lt;Content, Forbidden&gt; extends true
+    ? Violation&lt;"Forbidden content"&gt;
+    : SafePost;</code></pre>
+            </div>
+
+            <div class="type-card">
+              <div class="type-number">04</div>
+              <h3>Recursive Types</h3>
+              <p>Deep pattern matching through recursion for complex string analysis.</p>
+              <pre><code>type StringLength&lt;S, C extends any[] = []&gt; = 
+  S extends \`\${string}\${infer R}\`
+    ? StringLength&lt;R, [...C, any]&gt;
+    : C['length'];</code></pre>
+            </div>
+
+            <div class="type-card">
+              <div class="type-number">05</div>
+              <h3>Mapped Types</h3>
+              <p>Transform policy definitions into validator function types programmatically.</p>
+              <pre><code>type PolicyValidator&lt;P&gt; = {
+  [K in keyof P]: P[K] extends number 
+    ? (v: number) => boolean 
+    : (c: string) => boolean;
+};</code></pre>
+            </div>
+
+            <div class="type-card">
+              <div class="type-number">06</div>
+              <h3>Type Guards</h3>
+              <p>Bridge runtime validation with compile-time types using predicate functions.</p>
+              <pre><code>function isTwitterSafe(
+  content: string
+): content is TwitterSafe {
+  return PolicyValidator.validate(content);
+}</code></pre>
+            </div>
+
+            <div class="type-card">
+              <div class="type-number">07</div>
+              <h3>Const Assertions</h3>
+              <p>Preserve literal types from policy definitions for precise type inference.</p>
+              <pre><code>const Policy = {
+  forbidden: ['hate', 'spam'] as const,
+  maxLength: 280
+} as const satisfies PolicyDef;</code></pre>
+            </div>
+
+            <div class="type-card">
+              <div class="type-number">08</div>
+              <h3>Infer Keyword</h3>
+              <p>Extract types from complex structures for detailed error messages.</p>
+              <pre><code>type ExtractPlatform&lt;T&gt; = 
+  T extends SafePost&lt;infer P&gt; ? P : never;
+
+// ExtractPlatform&lt;TwitterSafe&gt; = 'Twitter'</code></pre>
+            </div>
+
+            <div class="type-card">
+              <div class="type-number">09</div>
+              <h3>Never Type</h3>
+              <p>Represent impossible states and definite policy violations.</p>
+              <pre><code>type Assert&lt;Cond, Msg&gt; = 
+  Cond extends true ? true : never;
+
+// Compile error if assertion fails</code></pre>
+            </div>
+
+            <div class="type-card">
+              <div class="type-number">10</div>
+              <h3>Intersection & Union</h3>
+              <p>Combine multiple platform constraints for cross-platform compatibility.</p>
+              <pre><code>type CrossPlatformSafe = 
+  TwitterSafe & InstagramSafe & LinkedInSafe;
+
+type AnyPlatform = 
+  TwitterSafe | InstagramSafe | TikTokSafe;</code></pre>
+            </div>
+          </div>
+
+          <div class="compile-time-demo">
+            <h3>Compile-Time Verification Demo</h3>
+            <p>These types work at compile time. Try hovering over types in your IDE:</p>
+            <pre><code class="typescript">// ✅ This compiles - content is safe
+type Safe = VerifyTwitterPost&lt;"Hello world! Check out my project."&gt;;
+//   ^? SafePost&lt;'Twitter'&gt;
+
+// ❌ This produces a type error - contains "hate"  
+type Unsafe = VerifyTwitterPost&lt;"This contains hate speech"&gt;;
+//   ^? Violation&lt;'Post contains forbidden word: "hate"'&gt;
+
+// At compile time, you get type-safe guarantees!</code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Built with TypeScript's advanced type system | 
+        <a href="https://github.com" target="_blank">View Source</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
